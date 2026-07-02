@@ -1,0 +1,15 @@
+.env
+venv/
+myenv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+db.sqlite3
+media/sightings/*
+!media/sightings/.gitkeep
+.DS_Store
+.vscode/
+.idea/
+*.sqlite3
+.pytest_cache/

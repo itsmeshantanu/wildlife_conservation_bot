@@ -1,0 +1,63 @@
+{% extends "detector/base.html" %}
+{% load detector_extras %}
+{% block title %}{{ sighting.common_name|default:"Detection Result" }} - Neon Field Station{% endblock %}
+{% block content %}
+<div class="card">
+    <p class="eyebrow">✓ SCAN COMPLETE - RESULT LOGGED</p>
+
+    <div class="id-card__photo-wrap" style="position: relative; margin: -32px -32px 24px; overflow: hidden; border-radius: 8px; border-bottom: 2px solid #00f0ff;">
+        <img src="{{ sighting.image.url }}" alt="Detection: {{ sighting.common_name|default:'unknown' }}" style="display: block; width: 100%; max-height: 420px; object-fit: cover;">
+    </div>
+
+    <div class="id-card__names" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+        <div>
+            <h1 class="id-card__common-name" style="font-family: 'Orbitron'; font-weight: 700; font-size: 2.2rem; margin: 0; color: #00f0ff; text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);">
+                {{ sighting.common_name|default:"UNIDENTIFIED" }}
+            </h1>
+            <p class="id-card__scientific-name" style="font-family: 'Orbitron'; font-style: italic; font-size: 1.05rem; color: #b0b8ff; margin: 6px 0 0;">
+                {{ sighting.scientific_name|default:"Species unknown" }}
+            </p>
+        </div>
+        {% if sighting.conservation_status %}
+        <div style="font-family: 'Space Mono'; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; border: 2px solid; border-radius: 50%; width: 92px; height: 92px; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-8deg); line-height: 1.2; opacity: 0.95; {% if sighting.conservation_status == 'Critically Endangered' %}color: #ff006e; box-shadow: 0 0 20px rgba(255, 0, 110, 0.5);{% elif sighting.conservation_status == 'Endangered' %}color: #ff006e; box-shadow: 0 0 20px rgba(255, 0, 110, 0.5);{% else %}color: #00f0ff; box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);{% endif %}" title="{{ sighting.conservation_status }}">
+            <span style="font-size: 1.3rem; font-weight: 900;">{{ sighting.conservation_status|iucn_code }}</span>
+            <span style="font-size: 0.6rem; max-width: 74px;">{{ sighting.conservation_status }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <dl style="font-family: 'Space Mono'; background: rgba(0, 240, 255, 0.05); border: 1px solid #00f0ff; border-radius: 8px; padding: 16px 18px; margin-top: 24px; font-size: 0.9rem; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; row-gap: 8px;">
+        <dt style="color: #b0b8ff; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; align-self: center; font-weight: 700;">🎯 Confidence</dt>
+        <dd style="margin: 0; color: #00f0ff; font-weight: 600;">{{ sighting.confidence_score|floatformat:2|default:"n/a" }}%</dd>
+
+        <dt style="color: #b0b8ff; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; align-self: center; font-weight: 700;">📊 Status</dt>
+        <dd style="margin: 0; color: #00f0ff; font-weight: 600;">{{ sighting.conservation_status|default:"UNKNOWN" }}</dd>
+
+        <dt style="color: #b0b8ff; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; align-self: center; font-weight: 700;">🌍 Population</dt>
+        <dd style="margin: 0; color: #00f0ff; font-weight: 600;">{{ sighting.global_population|default:"UNKNOWN" }}</dd>
+
+        {% if sighting.latitude and sighting.longitude %}
+        <dt style="color: #b0b8ff; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; align-self: center; font-weight: 700;">📍 Location</dt>
+        <dd style="margin: 0; color: #00f0ff; font-weight: 600;">{{ sighting.latitude }}, {{ sighting.longitude }}</dd>
+        {% endif %}
+
+        <dt style="color: #b0b8ff; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; align-self: center; font-weight: 700;">🕐 Timestamp</dt>
+        <dd style="margin: 0; color: #00f0ff; font-weight: 600;">{{ sighting.created_at|date:"M d, Y \a\t H:i" }}</dd>
+    </dl>
+
+    {% if sighting.is_high_priority %}
+        <div class="alert alert-error" style="margin: 20px 0;">
+            <strong style="color: #ff006e;">🚨 CRITICAL ALERT:</strong> {{ sighting.alert_message }}
+        </div>
+    {% else %}
+        <div class="alert alert-success" style="margin: 20px 0;">
+            <strong style="color: #39ff14;">✓ LOGGED:</strong> {{ sighting.alert_message }}
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #00f0ff; display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{% url 'home' %}" style="color: #00f0ff; text-decoration: none; font-weight: 600; border-bottom: 2px solid #00f0ff; transition: all 0.2s ease; flex: 1; text-align: center;">◀ NEW SCAN</a>
+        <a href="{% url 'journal' %}" style="color: #00f0ff; text-decoration: none; font-weight: 600; border-bottom: 2px solid #00f0ff; transition: all 0.2s ease; flex: 1; text-align: center;">📖 VIEW LOG ▶</a>
+    </div>
+</div>
+{% endblock %}

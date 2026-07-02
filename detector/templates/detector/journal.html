@@ -1,0 +1,65 @@
+{% extends "detector/base.html" %}
+{% load detector_extras %}
+{% block title %}Detection Log - Neon Field Station{% endblock %}
+{% block content %}
+<div class="card">
+    <p class="eyebrow">📊 DETECTION DATABASE</p>
+    <h1>⚡ WILDLIFE SCAN LOG ⚡</h1>
+    <p class="lede">Complete neural history of all wildlife detections and species identifications from this monitoring station.</p>
+
+    <div class="journal-filters" style="margin: 24px 0; display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{% url 'journal' %}?status=all" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 8px 14px; font-size: 0.75rem;">
+            🔍 ALL SCANS
+        </a>
+        <a href="{% url 'journal' %}?status=rare" class="btn {% if status_filter == 'rare' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 8px 14px; font-size: 0.75rem;">
+            🚨 RARE ONLY
+        </a>
+        <a href="{% url 'journal' %}?status=Critically%20Endangered" class="btn {% if status_filter == 'Critically Endangered' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 8px 14px; font-size: 0.75rem;">
+            ◇◇◇ CR ◇◇◇
+        </a>
+        <a href="{% url 'journal' %}?status=Endangered" class="btn {% if status_filter == 'Endangered' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 8px 14px; font-size: 0.75rem;">
+            ◇◇ EN ◇◇
+        </a>
+    </div>
+
+    <table class="ledger" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <caption style="text-align: left; font-family: 'Space Mono'; font-size: 0.75rem; color: #00f0ff; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;">
+            ◆ {{ sightings|length }} entr{{ sightings|length|pluralize:"y,ies" }} in database ◆
+        </caption>
+        <thead>
+            <tr style="border-bottom: 2px solid #00f0ff;">
+                <th scope="col" style="text-align: left; font-family: 'Space Mono'; font-size: 0.7rem; color: #00f0ff; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; padding: 12px 10px;">Species Detected</th>
+                <th scope="col" style="text-align: left; font-family: 'Space Mono'; font-size: 0.7rem; color: #00f0ff; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; padding: 12px 10px;">Conservation Status</th>
+                <th scope="col" style="text-align: left; font-family: 'Space Mono'; font-size: 0.7rem; color: #00f0ff; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; padding: 12px 10px;">Priority</th>
+                <th scope="col" style="text-align: left; font-family: 'Space Mono'; font-size: 0.7rem; color: #00f0ff; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; padding: 12px 10px;">Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for s in sightings %}
+            <tr style="border-bottom: 1px solid rgba(0, 240, 255, 0.2); background: rgba(0, 240, 255, 0.02); transition: all 0.3s ease;">
+                <td style="padding: 12px 10px;"><a href="{% url 'result' s.pk %}" style="color: #b0b8ff; text-decoration: none; font-weight: 500; border-bottom: 1px solid #39ff14; transition: all 0.2s ease;">{{ s.common_name|default:"UNIDENTIFIED" }}</a></td>
+                <td style="padding: 12px 10px;">
+                    <span class="mini-stamp {{ s.conservation_status|iucn_class }}" style="display: inline-flex; align-items: center; justify-content: center; font-family: 'Space Mono'; font-size: 0.65rem; font-weight: 700; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid; {% if s.conservation_status == 'Critically Endangered' %}color: #ff006e;{% elif s.conservation_status == 'Endangered' %}color: #ff006e;{% else %}color: #00f0ff;{% endif %}">
+                        {{ s.conservation_status|iucn_code }}
+                    </span>
+                </td>
+                <td style="padding: 12px 10px;">
+                    {% if s.is_high_priority %}
+                        <span style="color: #ff006e; font-family: 'Space Mono'; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">🚨 CRITICAL</span>
+                    {% else %}
+                        <span style="color: #39ff14; font-family: 'Space Mono'; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">✓ NORMAL</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px 10px; font-family: 'Space Mono'; color: #666b8f; font-size: 0.8rem;">{{ s.created_at|date:"M d, Y H:i" }}</td>
+            </tr>
+        {% empty %}
+            <tr style="border-bottom: 1px solid rgba(0, 240, 255, 0.2);">
+                <td colspan="4" style="font-family: 'Space Mono'; color: #666b8f; text-align: center; padding: 40px 10px; font-size: 0.9rem;">
+                    ◇ No scans recorded yet · <a href="{% url 'home' %}" style="color: #00f0ff; text-decoration: none; font-weight: 700;">INITIATE FIRST SCAN ▶</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

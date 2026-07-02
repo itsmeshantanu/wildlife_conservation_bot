@@ -1,0 +1,34 @@
+{% extends "detector/base.html" %}
+{% block title %}Upload Image - Neon Field Station{% endblock %}
+{% block content %}
+<div class="card">
+    <p class="eyebrow">🎯 NEURAL SCAN INITIATED</p>
+    <h1>⚡ WILDLIFE DETECTION SYSTEM ⚡</h1>
+    <p class="lede">Upload your camera-trap imagery to the neural network. Advanced AI will identify the species and cross-reference with IUCN Conservation Database in real-time.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                {% if message.tags == 'error' %}⚠️ ERROR{% else %}✓ SUCCESS{% endif %} {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="dropzone">
+            <span class="dropzone__icon" aria-hidden="true">📷</span>
+            <label class="dropzone__label" for="{{ form.image.id_for_label }}">◇ Upload Neural Signal ◇</label>
+            {{ form.image }}
+        </div>
+        <p class="field-hint">✓ Formats: JPG, PNG · Single image per scan · High-resolution recommended</p>
+        <button type="submit" class="btn btn-primary btn-block">⚡ INITIATE DETECTION ⚡</button>
+    </form>
+
+    <div style="margin-top: 28px; padding-top: 28px; border-top: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.05); padding: 20px; border-radius: 8px;">
+        <p style="font-size: 0.95rem; color: #b0b8ff; margin: 0;">
+            💡 <strong style="color: #00f0ff;">SYSTEM TIP:</strong> Clear, well-framed photos with visible facial markings and body structure yield the highest detection accuracy. Frontal and side angles recommended.
+        </p>
+    </div>
+</div>
+{% endblock %}
